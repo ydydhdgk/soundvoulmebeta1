@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Музыкальный сайт</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .image-button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 0;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .image-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+        
+        .image-button img {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            border-radius: 10px;
+            display: block;
+        }
+        
+        .mute-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: bold;
+            text-decoration: none;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        
+        .mute-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .music-controls {
+            margin-top: 20px;
+        }
+        
+        .volume-control {
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .audio-info {
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .playing-indicator {
+            color: #4CAF50;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Музыкальный портал</h1>
+        
+        <div class="button-container">
+            <!-- Кнопка с картинкой -->
+            <button class="image-button" id="playMusicBtn">
+                <img src="your-image.jpg" alt="Включить музыку" id="musicImage">
+            </button>
+            
+            <!-- Кнопка "Заглушить" -->
+            <a href="https://t.me/biskvit701" class="mute-button" target="_blank">
+                <span>Заглушить 🔈</span>
+            </a>
+        </div>
+        
+        <!-- Индикатор воспроизведения -->
+        <div class="playing-indicator" id="playingIndicator" style="display: none;">
+            ♫ Музыка играет ♫
+        </div>
+        
+        <!-- Элементы управления музыкой -->
+        <div class="music-controls" id="musicControls">
+            <input type="range" min="0" max="1" step="0.01" value="1" class="volume-control" id="volumeControl">
+        </div>
+        
+        <div class="audio-info" id="audioInfo">
+            Кликните по картинке, чтобы запустить зацикленную музыку
+        </div>
+    </div>
+
+    <script>
+        // Аудио элемент
+        const audioPlayer = new Audio();
+        const playMusicBtn = document.getElementById('playMusicBtn');
+        const volumeControl = document.getElementById('volumeControl');
+        const audioInfo = document.getElementById('audioInfo');
+        const playingIndicator = document.getElementById('playingIndicator');
+        
+        // Настройка зацикливания
+        audioPlayer.loop = true;
+        
+        // Путь к вашей музыке
+        const musicFiles = [
+            'music.mp3',
+            'music.m4a',
+            'music.wav',
+            'music.ogg'
+        ];
+        
+        // Флаг воспроизведения
+        let isPlaying = false;
+        
+        // Функция для поиска доступного аудио файла
+        async function findAudioFile() {
+            for (const file of musicFiles) {
+                try {
+                    const response = await fetch(file, { method: 'HEAD' });
+                    if (response.ok) {
+                        return file;
+                    }
+                } catch (error) {
+                    continue;
+                }
+            }
+            return null;
+        }
+        
+        // Запуск музыки
+        async function playMusic() {
+            // Если музыка уже играет, ничего не делаем
+            if (isPlaying) return;
+            
+            // Если музыка не загружена, пробуем загрузить
+            if (!audioPlayer.src) {
+                const audioFile = await findAudioFile();
+                
+                if (audioFile) {
+                    audioPlayer.src = audioFile;
+                    audioInfo.textContent = Зацикленное воспроизведение: ${audioFile};
+                    audioInfo.style.color = '#4CAF50';
+                    
+                    // Показываем индикатор
+                    playingIndicator.style.display = 'block';
+                    
+                    // Запускаем музыку
+                    audioPlayer.play()
+                        .then(() => {
+                            isPlaying = true;
+                        })
+                        .catch(error => {
+                            audioInfo.textContent = 'Ошибка воспроизведения. Нажмите на картинку еще раз';
+                            audioInfo.style.color = '#f44336';
+                        });
+                } else {
+                    audioInfo.textContent = 'Аудио файл не найден. Загрузите музыку в формате MP3, M4A, WAV или OGG в папку с сайтом';
+                    audioInfo.style.color = '#f44336';
+                    return;
+                }
+            } else {
+                // Если музыка уже загружена, просто запускаем
+                audioPlayer.play()
+                    .then(() => {
+                        isPlaying = true;
+                        playingIndicator.style.display = 'block';
+                        audioInfo.textContent = 'Музыка играет (зациклено)';
+                        audioInfo.style.color = '#4CAF50';
+                    });
+            }
+        }
+        
+        // Обработчик клика по картинке
+        playMusicBtn.addEventListener('click', playMusic);
+        
+        // Управление громкостью
+        volumeControl.addEventListener('input', () => {
+            audioPlayer.volume = volumeControl.value;
+        });
+        
+        // Обработчики событий аудио
+        audioPlayer.addEventListener('play', () => {
+            isPlaying = true;
+            playingIndicator.style.display = 'block';
+            audioInfo.textContent = 'Музыка играет (зациклено)';
+            audioInfo.style.color = '#4CAF50';
+        });
+        
+        audioPlayer.addEventListener('error', () => {
+            audioInfo.textContent = 'Ошибка загрузки музыки. Проверьте файл';
+            audioInfo.style.color = '#f44336';
+            isPlaying = false;
+            playingIndicator.style.display = 'none';
+        });
+        
+        // Автоматическое воспроизведение при загрузке страницы
+        // (закомментируйте, если не нужно)
+        // window.addEventListener('DOMContentLoaded', playMusic);
+        
+        // Загрузка пользовательского изображения
+        const musicImage = document.getElementById('musicImage');
+        
+        // Можно изменить изображение, просто загрузив файл с именем 'your-image.jpg'
+        const imageFiles = [
+            'your-image.jpg',
+            'image.jpg',
+            'cover.jpg',
+            'button-image.jpg'
+        ];
+        
+        // Проверка доступных изображений
+        async function findImageFile() {
+            for (const file of imageFiles) {
+                try {
+                    const response = await fetch(file, { method: 'HEAD' });
+                    if (response.ok) {
+                        return file;
+                    }
+                } catch (error) {
+                    continue;
+                }
+            }
+            return 'your-image.jpg';
+        }
+        
+        // Автоматическая загрузка изображения при запуске
+        window.addEventListener('DOMContentLoaded', async () => {
+            const imageFile = await findImageFile();
+            musicImage.src = imageFile;
+            
+            // Настройка начального уровня громкости
+            audioPlayer.volume = volumeControl.value;
+        });
+    </script>
+</body>
+</html>
